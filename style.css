@@ -1,0 +1,103 @@
+body{
+font-family: sans-serif;
+margin: 0;
+padding: 0;
+height: 300vh;
+}
+.home_page_contenr{
+    background-image: url(/images/hero-bg.jpg);
+    background-size:cover;
+    background-repeat: no-repeat;
+    /* background-attachment: fixed; */
+    width: 100%;
+}
+.home_page{
+    /* background-color: beige; */
+
+    height: 100vh;
+    width: 90%;
+    margin: auto;
+}
+.home_page header{
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    /* margin-top: 1em; */
+    color: white;
+    height: 10%;
+}
+header .logo{
+    font-size: 23px;
+    font-weight: 900;
+    font-style: italic;
+    font-family: Playwrite VN;
+    
+
+}
+header .linkes{
+    width: 40%;
+}
+header .linkes nav ul{
+    display: flex;
+    justify-content: space-around;
+    font-size: 19px;
+    
+}
+li{
+    list-style: none;
+}
+a{
+text-decoration: none;
+color: white;
+text-transform: uppercase;
+}
+header a:hover{
+     color: rgb(206, 154, 12);
+}
+.one{
+    color: rgb(206, 154, 12);
+}
+header .action{
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 25%;
+}
+header .action .icons span{
+font-size: 24px;
+margin: 0 .5em;
+cursor: pointer;
+}
+header .action .icons span:hover{
+    color: rgb(206, 154, 12);
+}
+.btn{
+    background-color:  rgb(242, 187, 38);
+    padding:0.7rem 1.6rem;
+    border: 0;
+    color: white;
+    font-size: 20px;
+    border-radius: 1em;
+    cursor: pointer;
+}
+.btn:hover{
+    background-color:rgb(206, 154, 12) ;
+    transition: 600ms;
+}
+.home_page .content_home{
+width: 50%;
+margin-top: 10%;
+color: azure;
+}
+.home_page .content_home h1{
+font-size: 47px;
+font-family: "Cormorant Garamond", serif;
+}
+.home_page .content_home p{
+    margin: 0.6em 0;
+    line-height: 1.5em;
+    font-family: sans-serif;
+}
+.home_page .content_home .btn{
+    margin-top: 1em;
+}

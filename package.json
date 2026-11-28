@@ -1,0 +1,12 @@
+{
+  "name": "bumble-burger-website",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Bumble Burger website with a built-in Node.js backend",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
