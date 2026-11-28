@@ -1,8 +1,24 @@
 (() => {
   'use strict';
-  const API = '/api';
+  const configuredApi = (window.BB_API_BASE || '').trim();
+  const API = (configuredApi && !configuredApi.includes('YOUR-RENDER-SERVICE'))
+    ? configuredApi.replace(/\/$/, '')
+    : ((location.hostname === 'localhost' || location.hostname === '127.0.0.1') ? '/api' : '');
   const money = n => `${Number(n).toLocaleString('en-US')} EGP`;
-  const state = { products: [], cart: loadCart(), user: null, authMode: 'login' };
+  // Static catalogue fallback keeps the menu and product photos visible on GitHub Pages
+  // even before a separate Node.js backend has been deployed.
+  const FALLBACK_PRODUCTS = [
+    { id: 'burger-classic', name: 'Classic Burger', description: 'Juicy beef patty, fresh lettuce, tomato and our signature sauce.', price: 120, image: './images/f1.png', category: 'Burgers' },
+    { id: 'burger-cheese', name: 'Cheese Burger', description: 'A juicy beef burger topped with melted cheese.', price: 145, image: './images/f2.png', category: 'Burgers' },
+    { id: 'burger-double', name: 'Double Burger', description: 'Two beef patties with cheese and fresh vegetables.', price: 185, image: './images/f3.png', category: 'Burgers' },
+    { id: 'pizza-classic', name: 'Classic Pizza', description: 'Freshly baked pizza with rich tomato sauce and cheese.', price: 160, image: './images/f4.png', category: 'Pizza' },
+    { id: 'pasta-creamy', name: 'Creamy Pasta', description: 'Creamy pasta prepared with our special house sauce.', price: 135, image: './images/f5.png', category: 'Pasta' },
+    { id: 'fries', name: 'Golden Fries', description: 'Crispy golden potato fries, perfect for sharing.', price: 55, image: './images/f6.png', category: 'Sides' },
+    { id: 'chicken-burger', name: 'Chicken Burger', description: 'Crispy chicken, fresh lettuce and creamy sauce.', price: 130, image: './images/f7.png', category: 'Burgers' },
+    { id: 'combo-meal', name: 'Burger Combo', description: 'A delicious burger served with fries and a drink.', price: 210, image: './images/f8.png', category: 'Meals' },
+    { id: 'special-meal', name: 'Special Meal', description: 'Our chef’s special meal, made fresh to order.', price: 230, image: './images/f9.png', category: 'Meals' }
+  ];
+  const state = { products: FALLBACK_PRODUCTS, cart: loadCart(), user: null, authMode: 'login' };
   function loadCart() {
     try { return JSON.parse(localStorage.getItem('bb_cart') || '[]'); } catch { return []; }
   }
@@ -14,6 +30,7 @@
     const headers = { 'Content-Type': 'application/json', ...(options.headers || {}) };
     const token = localStorage.getItem('bb_token');
     if (token) headers.Authorization = `Bearer ${token}`;
+    if (!API) throw new Error('Backend is not configured yet. Set BB_API_BASE in backend/backend-config.js after deploying the backend.');
     const response = await fetch(API + path, { ...options, headers });
     const data = await response.json().catch(() => ({}));
     if (!response.ok) throw new Error(data.message || 'Request failed. Please try again.');
@@ -125,7 +142,7 @@
     menu.id = 'menu';
     menu.innerHTML = `<section class="bb-section"><h2>Our Menu</h2><p class="bb-subtitle">Fresh ingredients, delicious flavours and meals made just for you.</p><div class="bb-products" id="bb-products"><p>Loading menu...</p></div></section>`;
     const about = document.querySelector('.abuote_page'); about.id = 'about';
-    about.innerHTML = `<section class="bb-section bb-about"><div><h2 style="text-align:left">We Are Bumble Burger</h2><p>We believe great food starts with fresh ingredients and a passion for flavour. From our kitchen to your table, every meal is prepared with care.</p><p>Choose your favourites from our menu and place your order online in just a few clicks.</p><button class="bb-small-btn" data-scroll-menu>Explore Menu</button></div><img src="/images/about-img.png" alt="About our restaurant"></section>`;
+    about.innerHTML = `<section class="bb-section bb-about"><div><h2 style="text-align:left">We Are Bumble Burger</h2><p>We believe great food starts with fresh ingredients and a passion for flavour. From our kitchen to your table, every meal is prepared with care.</p><p>Choose your favourites from our menu and place your order online in just a few clicks.</p><button class="bb-small-btn" data-scroll-menu>Explore Menu</button></div><img src="./images/about-img.png" alt="About our restaurant"></section>`;
     const contact = document.querySelector('.contact_page'); contact.id = 'contact';
     contact.innerHTML = `<section class="bb-section bb-contact"><h2>Contact Us</h2><p class="bb-subtitle">Have a question or suggestion? Send us a message.</p><form class="bb-form" id="bb-contact-form"><input name="name" placeholder="Your name" required maxlength="80"><input name="email" type="email" placeholder="Your email" required><textarea name="message" placeholder="Your message" required maxlength="2000"></textarea><button class="bb-small-btn" type="submit">Send Message</button></form></section>`;
     const footer = document.querySelector('.footer'); footer.innerHTML = `<footer class="bb-footer"><h2>Bumble Burger</h2><p>Good food. Great mood.</p><p>© ${new Date().getFullYear()} Bumble Burger. All rights reserved.</p></footer>`;
@@ -147,7 +164,7 @@
     const holder = document.querySelector('#bb-products'); if (!holder) return;
     const products = state.products.filter(p => `${p.name} ${p.description} ${p.category}`.toLowerCase().includes(filter.toLowerCase()));
     holder.innerHTML = products.length ? products.map(p => `<article class="bb-product">
-      <div class="bb-product-image"><img src="${escapeHtml(p.image)}" alt="${escapeHtml(p.name)}" loading="lazy"></div>
+      <div class="bb-product-image"><img src="${escapeHtml(p.image)}" alt="${escapeHtml(p.name)}" loading="lazy" onerror="this.onerror=null;this.src='./images/f1.png';"></div>
       <div class="bb-product-info"><h3>${escapeHtml(p.name)}</h3><p>${escapeHtml(p.description)}</p>
       <div class="bb-product-bottom"><span class="bb-price">${money(p.price)}</span><button class="bb-small-btn" data-add="${escapeHtml(p.id)}">Add to Cart</button></div></div></article>`).join('') : '<p class="bb-empty">No matching products found.</p>';
     holder.querySelectorAll('[data-add]').forEach(button => button.addEventListener('click', () => addToCart(button.dataset.add)));
@@ -163,11 +180,16 @@
   }
   async function init() {
     buildSections();
-    try {
-      const result = await api('/menu'); state.products = result.products || []; renderProducts();
-    } catch (err) {
-      const holder = document.querySelector('#bb-products'); if (holder) holder.textContent = 'Could not load the menu. Please refresh the page.';
-      console.error(err);
+    // Render local products immediately. If a backend is configured, refresh the catalogue from its API.
+    renderProducts();
+    if (API) {
+      try {
+        const result = await api('/menu');
+        if (Array.isArray(result.products) && result.products.length) state.products = result.products;
+        renderProducts(document.querySelector('#bb-search')?.value || '');
+      } catch (err) {
+        console.warn('Backend menu unavailable; showing the built-in menu instead.', err);
+      }
     }
     updateCartCount();
     const token = localStorage.getItem('bb_token');

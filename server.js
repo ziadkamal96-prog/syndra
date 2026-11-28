@@ -14,15 +14,15 @@ const PORT = Number(process.env.PORT || 3000);
 const HOST = process.env.HOST || '0.0.0.0';
 
 const MENU = [
-  { id: 'burger-classic', name: 'Classic Burger', description: 'Juicy beef patty, fresh lettuce, tomato and our signature sauce.', price: 120, image: '/images/f1.png', category: 'Burgers' },
-  { id: 'burger-cheese', name: 'Cheese Burger', description: 'A juicy beef burger topped with melted cheese.', price: 145, image: '/images/f2.png', category: 'Burgers' },
-  { id: 'burger-double', name: 'Double Burger', description: 'Two beef patties with cheese and fresh vegetables.', price: 185, image: '/images/f3.png', category: 'Burgers' },
-  { id: 'pizza-classic', name: 'Classic Pizza', description: 'Freshly baked pizza with rich tomato sauce and cheese.', price: 160, image: '/images/f4.png', category: 'Pizza' },
-  { id: 'pasta-creamy', name: 'Creamy Pasta', description: 'Creamy pasta prepared with our special house sauce.', price: 135, image: '/images/f5.png', category: 'Pasta' },
-  { id: 'fries', name: 'Golden Fries', description: 'Crispy golden potato fries, perfect for sharing.', price: 55, image: '/images/f6.png', category: 'Sides' },
-  { id: 'chicken-burger', name: 'Chicken Burger', description: 'Crispy chicken, fresh lettuce and creamy sauce.', price: 130, image: '/images/f7.png', category: 'Burgers' },
-  { id: 'combo-meal', name: 'Burger Combo', description: 'A delicious burger served with fries and a drink.', price: 210, image: '/images/f8.png', category: 'Meals' },
-  { id: 'special-meal', name: 'Special Meal', description: 'Our chef’s special meal, made fresh to order.', price: 230, image: '/images/f9.png', category: 'Meals' }
+  { id: 'burger-classic', name: 'Classic Burger', description: 'Juicy beef patty, fresh lettuce, tomato and our signature sauce.', price: 120, image: './images/f1.png', category: 'Burgers' },
+  { id: 'burger-cheese', name: 'Cheese Burger', description: 'A juicy beef burger topped with melted cheese.', price: 145, image: './images/f2.png', category: 'Burgers' },
+  { id: 'burger-double', name: 'Double Burger', description: 'Two beef patties with cheese and fresh vegetables.', price: 185, image: './images/f3.png', category: 'Burgers' },
+  { id: 'pizza-classic', name: 'Classic Pizza', description: 'Freshly baked pizza with rich tomato sauce and cheese.', price: 160, image: './images/f4.png', category: 'Pizza' },
+  { id: 'pasta-creamy', name: 'Creamy Pasta', description: 'Creamy pasta prepared with our special house sauce.', price: 135, image: './images/f5.png', category: 'Pasta' },
+  { id: 'fries', name: 'Golden Fries', description: 'Crispy golden potato fries, perfect for sharing.', price: 55, image: './images/f6.png', category: 'Sides' },
+  { id: 'chicken-burger', name: 'Chicken Burger', description: 'Crispy chicken, fresh lettuce and creamy sauce.', price: 130, image: './images/f7.png', category: 'Burgers' },
+  { id: 'combo-meal', name: 'Burger Combo', description: 'A delicious burger served with fries and a drink.', price: 210, image: './images/f8.png', category: 'Meals' },
+  { id: 'special-meal', name: 'Special Meal', description: 'Our chef’s special meal, made fresh to order.', price: 230, image: './images/f9.png', category: 'Meals' }
 ];
 
 function ensureDb() {
@@ -95,17 +95,18 @@ function serveFile(req, res, pathname) {
       '.json': 'application/json; charset=utf-8', '.ico': 'image/x-icon'
     };
     let output = data;
-    // Inject the added frontend integration at response time. The source index.html remains untouched.
-    if (ext === '.html' && path.basename(fullPath) === 'index.html') {
-      const injection = '\n<link rel="stylesheet" href="/backend/site.css">\n<script defer src="/backend/site.js"></script>\n';
-      output = Buffer.from(data.toString('utf8').replace('</head>', injection + '</head>'));
-    }
     res.writeHead(200, { 'Content-Type': types[ext] || 'application/octet-stream' });
     res.end(output);
   });
 }
 
 const server = http.createServer(async (req, res) => {
+  // Public demo API: allow browser requests from the separately hosted GitHub Pages frontend.
+  res.setHeader('Access-Control-Allow-Origin', process.env.FRONTEND_ORIGIN || '*');
+  res.setHeader('Access-Control-Allow-Methods', 'GET,POST,OPTIONS');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
+  res.setHeader('Vary', 'Origin');
+  if (req.method === 'OPTIONS') { res.writeHead(204); return res.end(); }
   const url = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
   const pathname = url.pathname;
   try {

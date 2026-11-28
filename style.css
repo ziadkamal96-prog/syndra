@@ -5,7 +5,7 @@ padding: 0;
 height: 300vh;
 }
 .home_page_contenr{
-    background-image: url(/images/hero-bg.jpg);
+    background-image: url(./images/hero-bg.jpg);
     background-size:cover;
     background-repeat: no-repeat;
     /* background-attachment: fixed; */
